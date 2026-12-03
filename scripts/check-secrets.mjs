@@ -45,9 +45,12 @@ for (const file of trackedFiles()) {
     const m = content.match(re);
     if (!m) continue;
     for (const hit of m) {
-      // 占位符不算
-      const value = hit.split('=').pop().trim();
+      // 占位符与测试用假值不算
+      const value = hit.split('=').pop().replace(/^["']|["']$/g, '').trim();
       if (/^(<.*>|\$\{.*\}|your[-_].*|xxx+|\*+)$/i.test(value)) continue;
+      // 测试与示例专用占位：test-/fake-/dummy-/example/placeholder 等
+      if (/^(test|fake|dummy|mock|example|placeholder|sample)[-_]/i.test(value)) continue;
+      if (/for-(http-)?tests?$/i.test(value)) continue;
       const line = content.slice(0, content.indexOf(hit)).split('\n').length;
       console.error(`❌ ${file}:${line}  [${name}]  ${hit.slice(0, 40)}`);
       findings += 1;
