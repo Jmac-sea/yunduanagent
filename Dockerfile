@@ -5,6 +5,7 @@ FROM node:22-bookworm-slim AS web-build
 WORKDIR /build
 COPY package*.json ./
 RUN npm ci
+# vite 以 web/ 为 root，配置与源码必须同处 web/ 下
 COPY web ./web
 RUN npm run build:web
 
