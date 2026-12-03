@@ -1,23 +1,52 @@
 # 云端 Agent 助手工作台 · 本地单机部署
-# 启动：docker compose up --build
+#
+# 启动：
+#   cp .env.example .env   # 填入 MODEL_API_BASE_URL / MODEL_API_KEY / MODEL_NAME
+#   docker compose up --build
+#   浏览器打开 http://localhost:3000
+#
+# 注意：宿主 ./data 目录需要容器内 node 用户（uid 1000）可写。
+# 首次启动若报 EACCES，执行：mkdir -p data && chmod 777 data
 
 services:
   app:
     build:
       context: .
       args:
+        # 锁定 CLI 版本：升级可能改动 stream-json 字段，需同步回归归一化逻辑
         CLAUDE_CODE_VERSION: "2.1.335"
+
     image: cloud-agent-workbench:latest
     container_name: cloud-agent-workbench
+
     ports:
       - "${PORT:-3000}:3000"
+
     # 凭据只通过环境变量注入，不写入镜像、不提交仓库
     env_file:
       - .env
+
     environment:
       PORT: "3000"
       DATA_DIR: /data
+      # 单卷内：SQLite 数据库 + 各会话工作目录 + CLI 会话历史
+      HOME: /data/agent-home
+
     volumes:
-      # 单卷：SQLite 数据库 + 各会话工作目录 + CLI 会话历史
       - ./data:/data
+
     restart: unless-stopped
+
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+    # 推理模型首个 token 可能接近 3 分钟，留足停止宽限期
+    stop_grace_period: 20s

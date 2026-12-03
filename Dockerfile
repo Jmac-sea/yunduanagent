@@ -35,6 +35,8 @@ RUN npm ci --omit=dev
 COPY server ./server
 COPY shared ./shared
 COPY scripts ./scripts
+# 协议转换代理：平台只开放 OpenAI 协议，CLI 需要 Anthropic 协议
+COPY proxy ./proxy
 COPY --from=web-build /build/web/dist ./web/dist
 
 # Claude Code 禁止 root 使用 --dangerously-skip-permissions，因此以 node 用户运行

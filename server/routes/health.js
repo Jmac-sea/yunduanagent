@@ -16,29 +16,51 @@ let cliCache = null;
 
 /**
  * 探测 CLI 是否存在与版本号。
+ *
+ * Windows 上 `claude` 常被 npm 装成 claude.cmd / claude.ps1，
+ * execFile 无法直接执行这些脚本，因此按候选后缀依次尝试。
+ * Linux 容器内是真二进制，第一次就会命中。
+ *
  * @returns {Promise<{name: string, version: string|null, available: boolean}>}
  */
 export async function detectCli() {
   if (cliCache) return cliCache;
 
-  try {
-    const { stdout } = await execFileAsync(config.cliBin, ['--version'], {
-      timeout: 10_000,
-      windowsHide: true,
-    });
-    const version = stdout.trim().split('\n')[0].trim();
-    cliCache = {
-      name: config.agentProvider,
-      version: version || null,
-      available: true,
-    };
-  } catch (error) {
-    cliCache = {
-      name: config.agentProvider,
-      version: null,
-      available: false,
-    };
+  const candidates = [config.cliBin];
+  if (process.platform === 'win32') {
+    candidates.push(`${config.cliBin}.cmd`, `${config.cliBin}.exe`, `${config.cliBin}.ps1`);
   }
+
+  for (const candidate of candidates) {
+    try {
+      const { stdout } = await execFileAsync(candidate, ['--version'], {
+        timeout: 10_000,
+        windowsHide: true,
+        // .ps1 需要 PowerShell 执行
+        ...(candidate.endsWith('.ps1')
+          ? { shell: 'powershell.exe' }
+          : {}),
+      });
+      const version = stdout.trim().split('\n')[0].trim();
+      if (version) {
+        cliCache = {
+          name: config.agentProvider,
+          version,
+          available: true,
+          bin: candidate,
+        };
+        return cliCache;
+      }
+    } catch {
+      // 继续尝试下一个候选
+    }
+  }
+
+  cliCache = {
+    name: config.agentProvider,
+    version: null,
+    available: false,
+  };
   return cliCache;
 }
 

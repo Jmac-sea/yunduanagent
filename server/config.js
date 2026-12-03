@@ -62,7 +62,12 @@ export const config = {
   /** 运行保护 */
   maxConcurrentRuns: int('MAX_CONCURRENT_RUNS', 3),
   runTimeoutMs: int('RUN_TIMEOUT_MS', 600_000),
-  runIdleTimeoutMs: int('RUN_IDLE_TIMEOUT_MS', 180_000),
+  /**
+   * 空闲超时：多久没有新输出就判定为卡死。
+   * 本项目模型是推理模型，首个 token 实测可能接近 3 分钟，
+   * 因此默认给到 5 分钟，避免把正常的长推理误杀。
+   */
+  runIdleTimeoutMs: int('RUN_IDLE_TIMEOUT_MS', 300_000),
   maxUploadBytes: int('MAX_UPLOAD_BYTES', 52_428_800),
 
   logLevel: process.env.LOG_LEVEL || 'info',
