@@ -1,0 +1,21 @@
+{
+  "name": "cloud-agent-workbench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "把 Agent CLI 变成浏览器里可用的云端工作台",
+  "scripts": {
+    "dev": "echo \"TODO: 前后端并行开发模式\" && exit 0",
+    "dev:server": "node --watch server/index.js",
+    "dev:web": "echo \"TODO: Vite dev server\" && exit 0",
+    "build": "npm run build:web",
+    "build:web": "echo \"TODO: 构建前端产物到 web/dist\" && exit 0",
+    "start": "node server/index.js",
+    "check:cli": "claude --version"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
