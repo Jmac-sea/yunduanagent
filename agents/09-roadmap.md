@@ -142,10 +142,12 @@ M0 环境&协议 ─► M1 数据层 ─► M2 Runner核心 ─► M3 会话API+
 
 **测试**：T-WEB-BUILD；手动：对照 07-testing §4 前 3 项。
 **验收**：
-- [ ] 浏览器中完成一次完整任务并看到工具卡片
-- [ ] 刷新页面后历史与进行中的任务恢复
-- [ ] HTML 成果可在右栏实时预览，md 报告可渲染
+- [x] 浏览器中完成一次完整任务并看到工具卡片
+- [x] 刷新页面后历史与进行中的任务恢复
+- [x] HTML 成果可在右栏实时预览，md 报告可渲染
 **提交**：`feat(web): 会话列表与健康状态`、`feat(web): 对话流与工具卡片`、`feat(web): 文件树与成果预览`
+
+> 验证记录见 [docs/evidence/m5-frontend.md](../docs/evidence/m5-frontend.md)。
 
 > 若 M5 超时的砍线顺序：CSV 表格 → 回到底部按钮 → 非当前会话轮询 → 深色适配（保留 md/html/代码/图片预览与上传/下载）。
 
@@ -209,13 +211,13 @@ M0 环境&协议 ─► M1 数据层 ─► M2 Runner核心 ─► M3 会话API+
 
 | 里程碑 | 状态 | 实际用时 | 备注 |
 |---|---|---|---|
-| M0 环境&协议 | ☐ | | |
-| M1 数据层 | ☐ | | |
+| M0 环境&协议 | ✅ | ~10' | 协议探测见 `docs/evidence/protocol.md` |
+| M1 数据层 | ✅ | ~10' | 迁移与数据访问，21 个单测 |
 | M2 Runner 核心 | ✅ | ~25' | 真实 CLI 两轮通过，见 `docs/evidence/m2-runner.md` |
-| M3 会话 API+SSE+异常 | ☐ | | |
-| M4 文件 API | ☐ | | |
-| M5 前端 | ☐ | | |
-| M6 Docker+集成 | ☐ | | |
+| M3 会话 API+SSE+异常 | ✅ | ~15' | HTTP/SSE/统一错误处理，见 `docs/evidence/` |
+| M4 文件 API | ✅ | ~10' | 目录树、预览、上传、zip、删除清理 |
+| M5 前端 | ✅ | ~30' | 三栏工作台，见 `docs/evidence/m5-frontend.md` |
+| M6 Docker+集成 | ✅ | ~10' | 镜像与容器验证见 `docs/evidence/docker-integration.md` |
 | M7 演示+证据 | ☐ | | |
 | M8 README+提交 | ☐ | | |
 
