@@ -1,12 +1,18 @@
-# 依赖
+# ============================================================
+#  云端 Agent 助手工作台 · 忽略规则
+#  https://github.com/Jmac-sea/cloud-agent-workbench
+# ============================================================
+
+# ---------- 依赖 ----------
 node_modules/
+.pnpm-store/
 vendor/
 __pycache__/
 *.py[cod]
 .venv/
 venv/
 
-# 构建产物
+# ---------- 构建产物 ----------
 dist/
 build/
 out/
@@ -14,21 +20,60 @@ target/
 *.exe
 *.dll
 *.so
+*.map
 
-# 环境与密钥
+# ---------- 运行时数据（Docker 卷挂载，绝不入库）----------
+# 会话工作目录、CLI 历史、上传材料、生成成果
+data/*
+!data/.gitkeep
+
+# 本地调试用的工作区
+workspaces/
+tmp/
+temp/
+
+# 数据库
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# ---------- 环境与密钥（最高优先级）----------
 .env
 .env.*
+!.env.example
 *.key
 *.pem
+*.p12
+*.pfx
 secrets/
 config.local.*
 
-# 编辑器
+# ---------- 编辑器与系统 ----------
 .vscode/
 .idea/
 *.swp
+*.swo
 .DS_Store
+Thumbs.db
+desktop.ini
 
-# 日志
+# ---------- 日志与调试 ----------
 *.log
 logs/
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+
+# ---------- 测试与覆盖率 ----------
+coverage/
+.nyc_output/
+*.lcov
+
+# ---------- 缓存 ----------
+.cache/
+.parcel-cache/
+.vite/
+.eslintcache
