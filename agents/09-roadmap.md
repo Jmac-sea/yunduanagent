@@ -14,7 +14,7 @@ M0 环境&协议 ─► M1 数据层 ─► M2 Runner核心 ─► M3 会话API+
 
 ## 分支与合并节奏
 
-所有里程碑**只在 `develop`（及其 `feat/* fix/*`）开发**；里程碑通过验收后 `develop → main`（`--no-ff`）；仅在最终交付（M8）及关键可演示节点执行 `main → release`（`--ff-only`），`release` 不接受任何直接提交。紧急缺陷走 `hotfix/*`（从 `main` 切出）。详见 [GIT_COMMIT_CONVENTION.md](GIT_COMMIT_CONVENTION.md) §3。
+所有里程碑**只在 `develop`（及其 `feat/* fix/*`）开发**；里程碑通过验收后 `develop → main`（`--no-ff`）；仅在最终交付（M8）及关键可演示节点执行 `main → release`（`--ff-only`），`release` 不接受任何直接提交。**每个里程碑及其中每个小节点（表格中的一项任务完成即算）都要提交并立即 push 到 `develop`，不攒推送。**紧急缺陷走 `hotfix/*`（从 `main` 切出）。详见 [GIT_COMMIT_CONVENTION.md](GIT_COMMIT_CONVENTION.md) §3。
 
 ---
 

@@ -6,7 +6,7 @@
 2. **定验收**：把里程碑的验收标准当作测试用例先写（或先列清单）。
 3. **实现**：只实现当前里程碑范围，不抢跑。
 4. **验证**：运行该里程碑的测试，全部通过。
-5. **提交**：在 `develop` 上，一个里程碑一个（或几个）commit，格式见 GIT_COMMIT_CONVENTION（如 `feat(runner): ...`），里程碑编号写在 body。
+5. **提交**：在 `develop` 上，一个里程碑一个（或几个）commit，格式见 GIT_COMMIT_CONVENTION（如 `feat(runner): ...`），里程碑编号写在 body。**每完成一个里程碑或小节点，提交后立即 push**（见 GIT_COMMIT_CONVENTION §3.6）。
 6. **勾选**：在 09-roadmap 把验收项打勾；若偏离规范，先更新规范。
 
 ## 2. 设计原则
