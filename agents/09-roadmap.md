@@ -75,9 +75,13 @@ M0 环境&协议 ─► M1 数据层 ─► M2 Runner核心 ─► M3 会话API+
 
 **测试**：T-ADAPTER-MAP、T-ADAPTER-BADLINE、T-ERR-CLASSIFY、T-RUN-OK（fake）；然后用真实 CLI + 真实模型跑**一次**极短任务（如「创建 hello.txt」），确认文件生成、事件落库。
 **验收**：
-- [ ] fake 场景全部通过
-- [ ] 真实 CLI 一轮任务：事件完整落库，`changed_files` 正确
-- [ ] 首轮用 `--session-id`，ready=1 后用 `--resume`；二轮能记住上文
+- [x] fake 场景全部通过
+- [x] 真实 CLI 一轮任务：事件完整落库，`changed_files` 正确
+- [x] 首轮用 `--session-id`，ready=1 后用 `--resume`；二轮能记住上文
+
+> 证据：[docs/evidence/m2-runner.md](../docs/evidence/m2-runner.md)（真实 CLI 两轮：创建 hello.txt + 续问「刚才创建的文件名」）。
+> 实现说明：M2 交付 `server/stream.js` 负责「先落库拿 seq 再广播」，广播目标为 `server/bus.js`
+> 的订阅者注册表；M3 的 SSE 路由直接订阅 bus，二者分工见 02-architecture.md §4。
 **提交**：`feat(runner): 拉起 CLI 并归一化事件`、`feat(sse): 事件先落库再广播`、`test(runner): 新增 fake CLI 与单测`
 
 > 若 M2 超时：砍掉 thinking 事件展示与 usage 统计，保证 text/tool_use/tool_result/result/error 五类可用。
@@ -207,7 +211,7 @@ M0 环境&协议 ─► M1 数据层 ─► M2 Runner核心 ─► M3 会话API+
 |---|---|---|---|
 | M0 环境&协议 | ☐ | | |
 | M1 数据层 | ☐ | | |
-| M2 Runner 核心 | ☐ | | |
+| M2 Runner 核心 | ✅ | ~25' | 真实 CLI 两轮通过，见 `docs/evidence/m2-runner.md` |
 | M3 会话 API+SSE+异常 | ☐ | | |
 | M4 文件 API | ☐ | | |
 | M5 前端 | ☐ | | |
