@@ -77,5 +77,33 @@ export function summarizeTool(name, input) {
 /** 会改动文件的工具 */
 export const FILE_MUTATING_TOOLS = new Set(['Write', 'Edit', 'NotebookEdit']);
 
-/** 事件内容截断上限（字节字符） */
+/** 事件内容截断上限（字节） */
 export const MAX_EVENT_CONTENT = 50 * 1024;
+
+const utf8Encoder = new TextEncoder();
+const utf8Decoder = new TextDecoder();
+
+/**
+ * 按 UTF-8 字节数截断文本，避免单条事件把库撑大。
+ * 不会切断多字节字符（回退到最近的字符边界）。
+ *
+ * @param {unknown} input
+ * @param {number} [maxBytes]
+ * @returns {{ text: string, truncated: boolean }}
+ */
+export function truncateUtf8(input, maxBytes = MAX_EVENT_CONTENT) {
+  const text = typeof input === 'string' ? input : String(input ?? '');
+  const bytes = utf8Encoder.encode(text);
+  if (bytes.length <= maxBytes) return { text, truncated: false };
+
+  let end = maxBytes;
+  // 0b10xxxxxx 是多字节字符的后续字节，回退到字符边界
+  while (end > 0 && (bytes[end] & 0xc0) === 0x80) end -= 1;
+
+  return { text: utf8Decoder.decode(bytes.subarray(0, end)), truncated: true };
+}
+
+/** 是否为 run 终态 */
+export function isTerminalStatus(status) {
+  return TERMINAL_STATUSES.has(status);
+}
