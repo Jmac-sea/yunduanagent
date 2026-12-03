@@ -26,6 +26,8 @@ export default function Composer({ sessionId, sessionStatus }) {
   const sendMessage = useStore((s) => s.sendMessage);
   const cancelRun = useStore((s) => s.cancelRun);
   const health = useStore((s) => s.health);
+  const draft = useStore((s) => s.draft);
+  const setDraft = useStore((s) => s.setDraft);
 
   const busy = sessionStatus === 'running' || sessionStatus === 'queued';
   const credentialsConfigured = health?.credentialsConfigured !== false;
@@ -36,6 +38,13 @@ export default function Composer({ sessionId, sessionStatus }) {
     setText('');
     setAttachments([]);
   }, [sessionId]);
+
+  // 空状态示例点选：填入输入框等待用户确认，而不是直接发送
+  useEffect(() => {
+    if (!draft) return;
+    setText(draft);
+    setDraft('');
+  }, [draft, setDraft]);
 
   /** 输入框自适应高度 */
   useEffect(() => {

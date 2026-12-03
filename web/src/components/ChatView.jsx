@@ -92,17 +92,16 @@ export default function ChatView() {
               onClick={async () => {
                 const created = await useStore.getState().createSession();
                 if (created) {
-                  await useStore.getState().sendMessage(
-                    created.id,
-                    '帮我写一个小工具：读取 public 目录下的 CSV 并汇总成一份 Markdown 报告。',
-                  );
+                  useStore
+                    .getState()
+                    .setDraft('帮我写一个小工具：读取 uploads 目录下的 CSV 并汇总成一份 Markdown 报告。');
                 }
               }}
               className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-xs text-slate-600 shadow-sm transition hover:border-blue-300 hover:text-slate-900"
             >
               <span className="font-medium">示例：开发一个小工具</span>
               <span className="mt-0.5 block text-slate-400">
-                帮我写一个小工具：读取 public 目录下的 CSV 并汇总成一份 Markdown 报告。
+                帮我写一个小工具：读取 uploads 目录下的 CSV 并汇总成一份 Markdown 报告。
               </span>
             </button>
             <button
@@ -110,10 +109,9 @@ export default function ChatView() {
               onClick={async () => {
                 const created = await useStore.getState().createSession();
                 if (created) {
-                  await useStore.getState().sendMessage(
-                    created.id,
-                    '我这里有一份销售数据和一份会议记录，帮我整理成一份要点清晰的周报。',
-                  );
+                  useStore
+                    .getState()
+                    .setDraft('我这里有一份销售数据和一份会议记录，帮我整理成一份要点清晰的周报。');
                 }
               }}
               className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-xs text-slate-600 shadow-sm transition hover:border-blue-300 hover:text-slate-900"

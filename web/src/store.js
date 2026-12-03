@@ -107,10 +107,17 @@ export const useStore = create((set, get) => ({
   preview: null,
   rightTab: 'files',
   banner: null,
+  /** 空状态示例点选后写入的一次性草稿，由 Composer 消费 */
+  draft: '',
 
   /** 临时提示（自动消失由组件负责） */
   setBanner(banner) {
     set({ banner });
+  },
+
+  /** 写入草稿（只消费一次） */
+  setDraft(draft) {
+    set({ draft });
   },
 
   /* -------------------------------------------------------------- 健康 */

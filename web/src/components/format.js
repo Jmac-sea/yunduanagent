@@ -21,9 +21,16 @@ export function buildTimeline(events, runId) {
         items.push({ kind: 'thinking', id: `t-${event.seq}`, text: event.text || '' });
         break;
 
-      case 'text':
-        items.push({ kind: 'text', id: `x-${event.seq}`, text: event.text || '' });
+      case 'text': {
+        // 相邻 text 事件合并成一段，避免 CLI 分块输出被拆成多个段落
+        const last = items[items.length - 1];
+        if (last && last.kind === 'text') {
+          last.text += event.text || '';
+        } else {
+          items.push({ kind: 'text', id: `x-${event.seq}`, text: event.text || '' });
+        }
         break;
+      }
 
       case 'tool_use': {
         const existing = items.find((item) => item.kind === 'tool' && item.toolId === event.toolId);
