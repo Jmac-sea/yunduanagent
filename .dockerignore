@@ -1,0 +1,49 @@
+# 构建上下文裁剪
+#
+# 没有这个文件时 `docker build .` 会把 data/ 整个塞进上下文：
+# 里面有会话工作目录、Agent 生成的 .venv（含指向不存在目标的 lib64 符号链接），
+# 在 Windows 上会直接让构建失败，也白白拖慢每次构建。
+
+# ---------- 依赖 ----------
+node_modules/
+**/node_modules/
+
+# ---------- 运行时数据（体积大、且含无法读取的符号链接）----------
+data/
+workspaces/
+tmp/
+temp/
+
+# ---------- 构建产物（前端在镜像内重新构建）----------
+web/dist/
+dist/
+build/
+out/
+coverage/
+
+# ---------- 版本控制与文档 ----------
+.git/
+.gitignore
+.github/
+
+# ---------- 环境与密钥 ----------
+.env
+.env.*
+!.env.example
+secrets/
+
+# ---------- 编辑器与系统 ----------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ---------- 日志与缓存 ----------
+*.log
+logs/
+.cache/
+.vite/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
