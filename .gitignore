@@ -13,8 +13,10 @@ __pycache__/
 venv/
 
 # ---------- 构建产物 ----------
-dist/
-build/
+/dist/
+/build/
+web/dist/*
+!web/dist/.gitkeep
 out/
 target/
 *.exe
@@ -77,3 +79,7 @@ coverage/
 .parcel-cache/
 .vite/
 .eslintcache
+
+# 构建产物占位（保留目录结构）
+web/dist/*
+!web/dist/.gitkeep
