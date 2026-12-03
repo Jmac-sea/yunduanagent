@@ -96,20 +96,67 @@ body 格式：
 
 ---
 
-## 3. 分支规范
+## 3. 分支规范（Git Flow 精简版）
 
-| 分支 | 用途 | 说明 |
-|---|---|---|
-| `main` | 可交付主线 | 保护分支，只接受合并 |
-| `feat/<简述>` | 新功能 | 如 `feat/sse-reconnect` |
-| `fix/<简述>` | 修复 | 如 `fix/session-lock` |
-| `chore/<简述>` | 杂项 | 如 `chore/gitignore` |
+### 3.1 长期分支
 
-- 分支名**全小写、连字符分隔**，不超过 4 个单词
-- 本次笔试时间紧张，允许直接在 `main` 上小步提交，但**每次提交前必须自查 §6 检查清单**
+```
+feat/* ─┐
+fix/*  ─┼─► develop ──► main ──► release
+chore/*─┘      ▲          │
+hotfix/* ──────┴── main ◄─┘（紧急修复从 main 切出，合回 main 与 develop）
+```
+
+| 分支 | 用途 | 谁能进来 | 禁止 |
+|---|---|---|---|
+| `develop` | **唯一的开发分支**，日常开发与集成都在这里 | 直接小步提交；`feat/* fix/* chore/* docs/* test/*` 合入 | 提交半成品导致无法构建 |
+| `main` | 稳定主线，随时可演示 | **只接受**来自 `develop`（或 `hotfix/*`）的合并 | **禁止直接提交、禁止在其上开发** |
+| `release` | **发布分支**，交付给评审的版本 | **只接受**来自 `main` 的合并（`--ff-only`）| **禁止直接提交、禁止开发、禁止从其他分支合入** |
+
+### 3.2 短期分支
+
+| 分支 | 切出点 | 合回 | 用途 | 示例 |
+|---|---|---|---|---|
+| `feat/<简述>` | `develop` | `develop` | 独立的较大功能 | `feat/sse-reconnect` |
+| `fix/<简述>` | `develop` | `develop` | 开发期缺陷修复 | `fix/session-lock` |
+| `hotfix/<简述>` | `main` | `main`，再回合 `develop` | `main`/`release` 上发现的紧急缺陷 | `hotfix/health-check` |
+| `chore/<简述>` `docs/<简述>` `test/<简述>` | `develop` | `develop` | 杂项/文档/测试 | `docs/readme` |
+
+### 3.3 合并规则
+
+1. **开发 → 集成**：在 `develop` 完成并通过 DoD（`npm test && npm run lint`）→ `git merge --no-ff develop` 到 `main`。
+2. **集成 → 发布**：`main` 验证通过（Docker 能起、冒烟通过）→ 在 `release` 上执行 `git merge --ff-only main`，**release 只能与 main 完全一致，不产生独立提交**。
+3. **紧急修复**：`hotfix/*` 从 `main` 切出 → 修复并测试 → 合入 `main` → 回合 `develop`（避免丢修复）→ 再 `main → release`。
+4. **永不反向**：禁止 `release → main`、`main → develop`（hotfix 回合除外）之外的逆向合并；禁止向 `release` 直接 `commit` 或 `cherry-pick`。
+5. 短期分支合并后立即删除；禁止 `git push --force` 到长期分支。
+6. 版本标签：只在 `release` 上打（如 `v1.0.0`）。
+
+### 3.4 命名与节奏
+
+- 分支名**全小写、连字符分隔**，不超过 4 个单词。
+- 开发节奏：每个里程碑（M0–M8）在 `develop` 完成 → 通过验收后合入 `main`；**仅最终交付（M8）及可演示的关键节点**才 `main → release`。
+- 提交前执行 `git branch --show-current` 确认**不在 `main` / `release`** 上（见 §6）。
+
+### 3.5 GitHub 保护设置（手动配置）
+
+| 分支 | 设置 |
+|---|---|
+| `main` | Require a pull request before merging；禁止 force push；禁止删除 |
+| `release` | Restrict who can push；Require PR 且来源仅 `main`；禁止 force push；禁止删除 |
+| `develop` | 禁止 force push；禁止删除 |
+
+### 3.6 推送节奏（完成即推送）
+
+**每完成一个里程碑，或一个可验证的小节点（一个端点、一个组件、一个模块、一次配置变更、一个缺陷修复），立即 `commit` 并 `push` 到远端，不攒着。**
+
+1. 节点完成 → 自测通过（该节点的测试 / `npm run lint`）→ `commit` → **立刻 `git push`**。
+2. 推送目标：当前所在的 `develop`（或 `feat/* fix/* hotfix/*` 等短期分支，首次用 `git push -u origin <分支>`）。
+3. 里程碑验收通过后：`develop` 推送 → 合入 `main` 并推送；`release` 仍仅在发布节点由 `main --ff-only` 合入后推送。
+4. 推送失败（网络/远端领先）：先 `git pull --rebase`（短期分支）或报告冲突，**不得 `--force`**。
+5. 推送前仍须完成 §6 自查（含不在 `main`/`release` 上、无凭据）。
+6. 该条为**长期授权**：人已明确授权 Agent 在上述范围内自动推送，无需每次再问；推送到 `main`/`release` 的合并操作仍须遵守 §3.3。
 
 ---
-
 ## 4. 提交粒度
 
 ### 4.1 推荐的提交拆分
@@ -168,6 +215,7 @@ npm run build
 复制一份，每次提交逐条打勾：
 
 ```
+[ ] 当前分支不是 main / release（git branch --show-current）
 [ ] 提交信息符合 <type>(<scope>): <subject> 格式
 [ ] subject 不超过 50 字符、动词开头、无句号
 [ ] 本次提交只做了一件事
@@ -191,6 +239,7 @@ npm run build
 2. **提交信息由 Agent 撰写时，必须体现真实的改动内容**，不得使用模板化套话。
 3. **涉及多步骤任务时，每个可验证的完成点各提交一次**，不要攒到最后一次性提交。
 4. **提交后必须报告 commit hash 与变更摘要**，供人核对。
+5. **完成里程碑或小节点后立即 `git push`**（长期授权，见 §3.6），并在报告中给出推送结果。
 
 ### 7.2 严禁
 
@@ -201,7 +250,8 @@ npm run build
 | **伪造提交历史** | 不得修改已有提交的作者、时间、内容。 |
 | **无描述的大提交** | 超过 10 个文件的提交必须有 body 说明。 |
 | **在提交信息中中英文混排** | 保持单语言，便于检索。 |
-| **自动 push 到远端** | 除非人明确授权，Agent 只提交到本地。 |
+| **向 `main` / `release` 直接提交或推送** | `main` 只接受 `develop`/`hotfix/*` 的合并，`release` 只接受 `main` 的 `--ff-only` 合并，见 §3。 |
+| **攒着不推送** | 完成里程碑或小节点后必须立即 push（见 §3.6）；禁止把多个节点攒成一次推送。 |
 | **`--force` / `--hard` 类操作** | 一律先说明风险并取得确认。 |
 
 ### 7.3 遇到冲突时

@@ -86,7 +86,7 @@ services:
 ## 7. GitHub 提交流程
 
 1. 提交前：`npm test && npm run lint`；`git status` 逐个确认；`git grep -nE "exam_|MODEL_API_KEY=.+"` 必须为空。
-2. 提交遵循 [GIT_COMMIT_CONVENTION.md](GIT_COMMIT_CONVENTION.md)。
-3. 创建**公开**仓库（名称如 `cloud-agent-workbench`），`git remote add origin` → `git push -u origin main`。
+2. 提交遵循 [GIT_COMMIT_CONVENTION.md](GIT_COMMIT_CONVENTION.md)；**分支流转 `develop → main → release`**：开发只在 `develop`，`main` 只接受 develop 合并，`release` 只接受 `main` 的 `--ff-only` 合并并在其上打标签。
+3. 创建**公开**仓库（名称如 `cloud-agent-workbench`），推送 `develop`、`main`、`release` 三个分支；**评审交付以 `release` 分支为准**（可在 GitHub 将默认分支设为 `release` 或在 README 注明）。
 4. 推送后在无痕窗口/另一目录 `git clone` 验证：按 README 从零 `docker compose up --build` 能跑通。
 5. 若曾误提交凭据：立即在平台作废该 key，并用 `git filter-repo`/重建历史清除后再推送。

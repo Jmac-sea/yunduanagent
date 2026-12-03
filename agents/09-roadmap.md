@@ -12,7 +12,13 @@ M0 环境&协议 ─► M1 数据层 ─► M2 Runner核心 ─► M3 会话API+
 
 ---
 
-## M0 · 环境与协议探测（10'）
+## 分支与合并节奏
+
+所有里程碑**只在 `develop`（及其 `feat/* fix/*`）开发**；里程碑通过验收后 `develop → main`（`--no-ff`）；仅在最终交付（M8）及关键可演示节点执行 `main → release`（`--ff-only`），`release` 不接受任何直接提交。**每个里程碑及其中每个小节点（表格中的一项任务完成即算）都要提交并立即 push 到 `develop`，不攒推送。**紧急缺陷走 `hotfix/*`（从 `main` 切出）。详见 [GIT_COMMIT_CONVENTION.md](GIT_COMMIT_CONVENTION.md) §3。
+
+---
+
+## M0 · 环境与协议探测（10')
 
 **目标**：确定模型 API 协议与 CLI 命令可用；修正骨架已知问题。
 
@@ -69,9 +75,13 @@ M0 环境&协议 ─► M1 数据层 ─► M2 Runner核心 ─► M3 会话API+
 
 **测试**：T-ADAPTER-MAP、T-ADAPTER-BADLINE、T-ERR-CLASSIFY、T-RUN-OK（fake）；然后用真实 CLI + 真实模型跑**一次**极短任务（如「创建 hello.txt」），确认文件生成、事件落库。
 **验收**：
-- [ ] fake 场景全部通过
-- [ ] 真实 CLI 一轮任务：事件完整落库，`changed_files` 正确
-- [ ] 首轮用 `--session-id`，ready=1 后用 `--resume`；二轮能记住上文
+- [x] fake 场景全部通过
+- [x] 真实 CLI 一轮任务：事件完整落库，`changed_files` 正确
+- [x] 首轮用 `--session-id`，ready=1 后用 `--resume`；二轮能记住上文
+
+> 证据：[docs/evidence/m2-runner.md](../docs/evidence/m2-runner.md)（真实 CLI 两轮：创建 hello.txt + 续问「刚才创建的文件名」）。
+> 实现说明：M2 交付 `server/stream.js` 负责「先落库拿 seq 再广播」，广播目标为 `server/bus.js`
+> 的订阅者注册表；M3 的 SSE 路由直接订阅 bus，二者分工见 02-architecture.md §4。
 **提交**：`feat(runner): 拉起 CLI 并归一化事件`、`feat(sse): 事件先落库再广播`、`test(runner): 新增 fake CLI 与单测`
 
 > 若 M2 超时：砍掉 thinking 事件展示与 usage 统计，保证 text/tool_use/tool_result/result/error 五类可用。
@@ -132,10 +142,12 @@ M0 环境&协议 ─► M1 数据层 ─► M2 Runner核心 ─► M3 会话API+
 
 **测试**：T-WEB-BUILD；手动：对照 07-testing §4 前 3 项。
 **验收**：
-- [ ] 浏览器中完成一次完整任务并看到工具卡片
-- [ ] 刷新页面后历史与进行中的任务恢复
-- [ ] HTML 成果可在右栏实时预览，md 报告可渲染
+- [x] 浏览器中完成一次完整任务并看到工具卡片
+- [x] 刷新页面后历史与进行中的任务恢复
+- [x] HTML 成果可在右栏实时预览，md 报告可渲染
 **提交**：`feat(web): 会话列表与健康状态`、`feat(web): 对话流与工具卡片`、`feat(web): 文件树与成果预览`
+
+> 验证记录见 [docs/evidence/m5-frontend.md](../docs/evidence/m5-frontend.md)。
 
 > 若 M5 超时的砍线顺序：CSV 表格 → 回到底部按钮 → 非当前会话轮询 → 深色适配（保留 md/html/代码/图片预览与上传/下载）。
 
@@ -199,13 +211,13 @@ M0 环境&协议 ─► M1 数据层 ─► M2 Runner核心 ─► M3 会话API+
 
 | 里程碑 | 状态 | 实际用时 | 备注 |
 |---|---|---|---|
-| M0 环境&协议 | ☐ | | |
-| M1 数据层 | ☐ | | |
-| M2 Runner 核心 | ☐ | | |
-| M3 会话 API+SSE+异常 | ☐ | | |
-| M4 文件 API | ☐ | | |
-| M5 前端 | ☐ | | |
-| M6 Docker+集成 | ☐ | | |
+| M0 环境&协议 | ✅ | ~10' | 协议探测见 `docs/evidence/protocol.md` |
+| M1 数据层 | ✅ | ~10' | 迁移与数据访问，21 个单测 |
+| M2 Runner 核心 | ✅ | ~25' | 真实 CLI 两轮通过，见 `docs/evidence/m2-runner.md` |
+| M3 会话 API+SSE+异常 | ✅ | ~15' | HTTP/SSE/统一错误处理，见 `docs/evidence/` |
+| M4 文件 API | ✅ | ~10' | 目录树、预览、上传、zip、删除清理 |
+| M5 前端 | ✅ | ~30' | 三栏工作台，见 `docs/evidence/m5-frontend.md` |
+| M6 Docker+集成 | ✅ | ~10' | 镜像与容器验证见 `docs/evidence/docker-integration.md` |
 | M7 演示+证据 | ☐ | | |
 | M8 README+提交 | ☐ | | |
 
