@@ -41,7 +41,8 @@ data: {"seq":123,"runId":"...","type":"tool_use","ts":1733200000000, ...payload}
 
 ## 3. 归一化事件（`shared/events.js`（JSDoc typedef））
 
-```js
+```ts
+// 仅为 schema 表示法；实现中以 JSDoc typedef 写在 shared/events.js
 type NormalizedEvent =
  | { type:'run_status'; status:'queued'|'running'|'completed'|'failed'|'cancelled'|'timeout'|'interrupted'; position?:number }
  | { type:'thinking';   text:string }

@@ -1,6 +1,27 @@
 # AGENT.md · 题目要求
 
-> 本文件是项目的题目要求说明，供开发与 AI 编程工具参考。技术方案见 [docs/PLAN.md](docs/PLAN.md)。
+> 本文件是项目的**题目要求 + 规范入口**。本项目采用 SDD（规范驱动开发）：先读规范，再按里程碑开发。
+
+## 规范目录（必读）
+
+所有开发规范位于 [agents/](agents/README.md)，**必须按其执行**：
+
+| 规范 | 说明 |
+|---|---|
+| [agents/README.md](agents/README.md) | 规范总索引与 AI Agent 指令 |
+| [agents/00-principles.md](agents/00-principles.md) | SDD 工作流、原则、编码约定、完成定义 |
+| [agents/01-tech-stack.md](agents/01-tech-stack.md) | 技术栈、CLI/模型接入、目录结构、环境变量 |
+| [agents/02-architecture.md](agents/02-architecture.md) | 架构、Run 时序、并发、SSE |
+| [agents/03-database.md](agents/03-database.md) | 数据库表结构与状态机 |
+| [agents/04-api.md](agents/04-api.md) | REST / SSE / 事件 schema |
+| [agents/05-frontend.md](agents/05-frontend.md) | 前端布局与交互 |
+| [agents/06-errors.md](agents/06-errors.md) | 异常处理规范 |
+| [agents/07-testing.md](agents/07-testing.md) | 测试规范与用例清单 |
+| [agents/08-delivery.md](agents/08-delivery.md) | Docker、README、演示、证据、提交 |
+| [agents/09-roadmap.md](agents/09-roadmap.md) | **里程碑计划 M0–M8（开发顺序、测试、交付）** |
+| [agents/GIT_COMMIT_CONVENTION.md](agents/GIT_COMMIT_CONVENTION.md) | Git 提交规范 |
+
+设计背景见 [docs/PLAN.md](docs/PLAN.md)。优先级：本文件题目要求 > `agents/` 规范 > `docs/PLAN.md`。
 
 ## 云端 Agent 助手工作台
 
