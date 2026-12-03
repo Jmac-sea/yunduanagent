@@ -181,7 +181,7 @@ export default function Composer({ sessionId, sessionStatus }) {
               type="button"
               onClick={() => fileRef.current?.click()}
               disabled={uploading || !sessionId}
-              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
+              className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-[11px] text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
               title="上传附件"
             >
               {uploading ? <Loader2 size={13} className="animate-spin" /> : <Paperclip size={13} />}
@@ -195,7 +195,8 @@ export default function Composer({ sessionId, sessionStatus }) {
               onChange={(event) => void uploadFiles(event.target.files)}
             />
 
-            <span className="ml-auto text-[11px] text-slate-400">
+            {/* 提示文字只占剩余空间，窄栏时自己截断，不会把按钮挤成竖排 */}
+            <span className="min-w-0 flex-1 truncate text-[11px] text-slate-400">
               {text.length > 0 ? `${text.length} 字` : '支持拖拽文件到此处上传'}
             </span>
 
@@ -204,7 +205,7 @@ export default function Composer({ sessionId, sessionStatus }) {
                 type="button"
                 onClick={() => void doStop()}
                 disabled={stopping}
-                className="inline-flex items-center gap-1 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-red-500 disabled:opacity-60"
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-red-500 disabled:opacity-60"
               >
                 {stopping ? <Loader2 size={13} className="animate-spin" /> : <Square size={12} />}
                 停止
@@ -214,7 +215,7 @@ export default function Composer({ sessionId, sessionStatus }) {
                 type="button"
                 onClick={() => void doSend()}
                 disabled={!canSend}
-                className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {sending ? <Loader2 size={13} className="animate-spin" /> : <SendHorizontal size={13} />}
                 发送

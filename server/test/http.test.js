@@ -368,3 +368,37 @@ describe('未知接口', () => {
     expect(res.json().error.code).toBe('NOT_FOUND');
   });
 });
+
+/**
+ * SPA 兜底与静态资源的边界。
+ *
+ * 前端重建后哈希文件名会变，旧资源一旦被回成 index.html，浏览器会因为
+ * `text/html` 的 MIME 拒绝执行模块脚本，页面白屏且控制台只有一条 MIME 报错。
+ * 这里锁住「资源请求 404、页面导航回 index」这条分界。
+ */
+describe('静态托管与 SPA 兜底', () => {
+  it('带扩展名的缺失资源返回 404，不回 index.html', async () => {
+    const res = await app.inject({
+      method: 'GET',
+      url: '/assets/index-STALEHASH.js',
+      headers: { accept: '*/*', 'sec-fetch-mode': 'no-cors' },
+    });
+    expect(res.statusCode).toBe(404);
+    expect(res.headers['content-type']).toContain('application/json');
+  });
+
+  it('未知页面路径回 index.html（前端路由兜底）', async () => {
+    const res = await app.inject({
+      method: 'GET',
+      url: '/sessions/whatever',
+      headers: { accept: 'text/html,application/xhtml+xml', 'sec-fetch-mode': 'navigate' },
+    });
+    // 没有构建产物时不会注册静态托管，这里只在该场景下校验
+    if (res.statusCode === 404) {
+      expect(res.json().error.code).toBe('NOT_FOUND');
+      return;
+    }
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['content-type']).toContain('text/html');
+  });
+});

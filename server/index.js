@@ -26,6 +26,30 @@ import fileRoutes, { cleanupSessionFiles } from './routes/files.js';
 const webDist = fileURLToPath(new URL('../web/dist', import.meta.url));
 
 /**
+ * 是否是「打开页面」的请求（而不是取 js/css/图片等静态资源）。
+ *
+ * 判断依据：
+ * - 浏览器导航请求带 Sec-Fetch-Mode: navigate
+ * - 兜底看 Accept 里是否要 html
+ * - 带扩展名的路径一律当成资源，避免 /assets/old-hash.js 回成 index.html
+ *
+ * @param {import('fastify').FastifyRequest} request
+ * @returns {boolean}
+ */
+function isPageNavigation(request) {
+  const pathname = (request.url || '').split('?')[0];
+
+  // 有扩展名的按静态资源处理（.js/.css/.png/.map/.ico ...）
+  const lastSegment = pathname.slice(pathname.lastIndexOf('/') + 1);
+  if (lastSegment.includes('.')) return false;
+
+  const fetchMode = request.headers['sec-fetch-mode'];
+  if (fetchMode) return fetchMode === 'navigate';
+
+  return String(request.headers.accept || '').includes('text/html');
+}
+
+/**
  * 懒加载 runner。
  * M2 未就绪时返回一个「不可用」的实现，让服务照常启动、
  * health 可用、其它接口可测，只有发消息会被拒绝。
@@ -110,16 +134,28 @@ export async function buildApp(options = {}) {
     await app.register(fastifyStatic, {
       root: webDist,
       prefix: '/',
-      wildcard: false,
+      // 用通配路由按需读盘：前端重新构建后哈希文件名会变，
+      // 若在启动时一次性登记文件，新产物要重启才能访问。
+      wildcard: true,
     });
 
-    // SPA 兜底：非 /api 的路径都返回 index.html
+    // SPA 兜底：只把「页面导航」交还给前端路由，其余的 404 就如实 404。
+    //
+    // 这里必须区分资源请求与页面请求：前端重建后 index.html 引用的哈希会变，
+    // 浏览器或缓存仍可能请求旧资源。若把 /assets/*.js 也回成 index.html，
+    // 浏览器会因 MIME 是 text/html 而拒绝执行模块脚本，页面直接白屏且没有报错提示。
     app.setNotFoundHandler((request, reply) => {
       if (request.url.startsWith('/api/')) {
         reply.code(404).send({ error: { code: 'NOT_FOUND', message: '接口不存在' } });
         return;
       }
-      reply.type('text/html').send(fs.createReadStream(path.join(webDist, 'index.html')));
+
+      if (isPageNavigation(request)) {
+        reply.type('text/html').send(fs.createReadStream(path.join(webDist, 'index.html')));
+        return;
+      }
+
+      reply.code(404).send({ error: { code: 'NOT_FOUND', message: '资源不存在' } });
     });
   }
 

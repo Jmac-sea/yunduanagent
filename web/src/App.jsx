@@ -145,7 +145,8 @@ export default function App() {
   }, [sessions, activeSessionId]);
 
   return (
-    <div className="flex h-full flex-col bg-slate-100 text-slate-800">
+    // fixed inset-0：不依赖 html/body/#root 的高度链，任何窗口尺寸或缩放变化都铺满视口
+    <div className="fixed inset-0 flex flex-col overflow-hidden bg-slate-100 text-slate-800">
       <Banner />
 
       <div className="flex min-h-0 flex-1">
