@@ -1,0 +1,40 @@
+# 云端 Agent 助手工作台 · 本地单机部署
+# 启动：docker compose up --build
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # 锁定 CLI 版本，升级需同步回归事件归一化逻辑
+        CLAUDE_CODE_VERSION: "2.1.335"
+
+    image: cloud-agent-workbench:latest
+    container_name: cloud-agent-workbench
+
+    ports:
+      - "${PORT:-3000}:3000"
+
+    # 凭据只通过环境变量注入，不写入镜像、不提交仓库
+    env_file:
+      - .env
+
+    environment:
+      PORT: "3000"
+      WORKSPACE_ROOT: /data/workspaces
+
+    volumes:
+      # 各会话的工作目录（Agent 读写的真实文件）
+      - ./data/workspaces:/data/workspaces
+      # CLI 自管的会话历史，容器重建后 --resume 仍可用
+      - ./data/claude-home:/root/.claude
+
+    restart: unless-stopped
+
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
