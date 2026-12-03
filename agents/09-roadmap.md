@@ -12,7 +12,13 @@ M0 环境&协议 ─► M1 数据层 ─► M2 Runner核心 ─► M3 会话API+
 
 ---
 
-## M0 · 环境与协议探测（10'）
+## 分支与合并节奏
+
+所有里程碑**只在 `develop`（及其 `feat/* fix/*`）开发**；里程碑通过验收后 `develop → main`（`--no-ff`）；仅在最终交付（M8）及关键可演示节点执行 `main → release`（`--ff-only`），`release` 不接受任何直接提交。紧急缺陷走 `hotfix/*`（从 `main` 切出）。详见 [GIT_COMMIT_CONVENTION.md](GIT_COMMIT_CONVENTION.md) §3。
+
+---
+
+## M0 · 环境与协议探测（10')
 
 **目标**：确定模型 API 协议与 CLI 命令可用；修正骨架已知问题。
 
