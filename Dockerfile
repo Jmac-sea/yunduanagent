@@ -1,44 +1,56 @@
-# ---------- 构建阶段 ----------
-# 说明：本 Dockerfile 为骨架，随实现推进补全。
-# 关键约束：Claude Code 需在 Linux 环境安装，版本锁定避免事件格式漂移。
+# syntax=docker/dockerfile:1
 
-FROM node:22-slim AS base
+# ---------- 阶段 1：构建前端 ----------
+FROM node:22-bookworm-slim AS web-build
+WORKDIR /build
+COPY package*.json ./
+RUN npm ci
+COPY web ./web
+RUN npm run build:web
 
-# 容器内时区，避免日志时间错乱
-ENV TZ=Asia/Shanghai
-ENV NODE_ENV=production
+# ---------- 阶段 2：运行时 ----------
+FROM node:22-bookworm-slim AS runtime
 
-# ---------- CLI 安装 ----------
-# 锁定版本：CLI 升级可能改动 stream-json 事件字段，导致归一化层失效
-ARG CLAUDE_CODE_VERSION=2.1.335
+ENV TZ=Asia/Shanghai \
+    NODE_ENV=production
 
+# 系统工具 + Python 数据分析工具链（供 Agent 处理 Excel/CSV/PDF/Word 并出图）
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      ca-certificates curl git ripgrep unzip \
+      ca-certificates curl git ripgrep jq unzip \
+      python3 python3-pandas python3-openpyxl python3-matplotlib \
+      python3-pypdf python3-docx \
  && rm -rf /var/lib/apt/lists/*
 
-RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}
+# 锁定 CLI 版本：升级可能改动 stream-json 字段，导致归一化层失效
+ARG CLAUDE_CODE_VERSION=2.1.335
+RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION} \
+ && claude --version
 
-# 启动自检：CLI 不可用则构建失败，避免运行时才发现
-RUN claude --version
-
-# ---------- 应用 ----------
 WORKDIR /app
-
 COPY package*.json ./
-RUN npm ci --omit=dev || npm install --omit=dev
+RUN npm ci --omit=dev
 
 COPY server ./server
-COPY web/dist ./web/dist
+COPY shared ./shared
+COPY scripts ./scripts
+COPY --from=web-build /build/web/dist ./web/dist
 
-# 运行时目录
-RUN mkdir -p /data/workspaces /root/.claude
+# Claude Code 禁止 root 使用 --dangerously-skip-permissions，因此以 node 用户运行
+RUN chmod +x scripts/entrypoint.sh \
+ && mkdir -p /data \
+ && chown -R node:node /data /app
+
+USER node
 
 ENV PORT=3000 \
-    WORKSPACE_ROOT=/data/workspaces
+    DATA_DIR=/data \
+    HOME=/data/agent-home
 
 EXPOSE 3000
 
-# TODO(实施): 等待 server/index.js 落地后启用
-# CMD ["node", "server/index.js"]
-CMD ["node", "-e", "console.log('骨架阶段：server 尚未实现'); setInterval(()=>{}, 1e9)"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+
+ENTRYPOINT ["scripts/entrypoint.sh"]
+CMD ["node", "server/index.js"]
