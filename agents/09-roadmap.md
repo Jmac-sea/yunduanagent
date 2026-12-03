@@ -218,8 +218,8 @@ M0 环境&协议 ─► M1 数据层 ─► M2 Runner核心 ─► M3 会话API+
 | M4 文件 API | ✅ | ~10' | 目录树、预览、上传、zip、删除清理 |
 | M5 前端 | ✅ | ~30' | 三栏工作台，见 `docs/evidence/m5-frontend.md` |
 | M6 Docker+集成 | ✅ | ~10' | 镜像与容器验证见 `docs/evidence/docker-integration.md` |
-| M7 演示+证据 | ☐ | | |
-| M8 README+提交 | ☐ | | |
+| M7 演示+证据 | ✅ | ~10' | 演示材料见 `demo-materials/`，证据见 `docs/evidence/final-verification.md` |
+| M8 README+提交 | ✅ | ~10' | README、凭据自检、分支同步 `develop → main → release` |
 
 ## 风险与兜底
 
