@@ -1,7 +1,7 @@
 /**
- * 应用外壳：三栏工作台（5a 阶段：左栏 + 会话工作区占位）
+ * 应用外壳：三栏工作台（5b 阶段：接入对话流与实时状态）
  *
- * 5b 接入对话流与 SSE，5c 接入文件树与预览。
+ * 5c 接入右栏文件树与成果预览。
  * 布局规范见 agents/05-frontend.md §1。
  */
 import { useEffect } from 'react';
@@ -9,6 +9,7 @@ import { AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
 import { useStore } from './store.js';
 import SessionList from './components/SessionList.jsx';
 import HealthBar from './components/HealthBar.jsx';
+import ChatView from './components/ChatView.jsx';
 
 /** 全局提示条 */
 function Banner() {
@@ -75,8 +76,6 @@ export default function App() {
     void useStore.getState().selectSession(sessions[0].id);
   }, [sessions, activeSessionId]);
 
-  const active = sessions.find((item) => item.id === activeSessionId) || null;
-
   return (
     <div className="flex h-full flex-col bg-slate-100 text-slate-800">
       <Banner />
@@ -92,16 +91,9 @@ export default function App() {
           <HealthBar />
         </aside>
 
-        {/* 中栏：对话流与输入区在 5b 接入 */}
+        {/* 中栏 */}
         <main className="flex min-w-0 flex-1 flex-col bg-slate-50">
-          <div className="flex min-h-0 flex-1 items-center justify-center">
-            <div className="text-center">
-              <div className="text-sm font-medium text-slate-600">
-                {active ? active.title : '选择或新建一个会话'}
-              </div>
-              <p className="mt-1 text-xs text-slate-400">对话流与实时状态将在下一步接入。</p>
-            </div>
-          </div>
+          <ChatView />
         </main>
       </div>
     </div>
