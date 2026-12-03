@@ -15,6 +15,7 @@
     "build:web": "vite build --config web/vite.config.js",    "start": "node server/index.js",
     "test": "vitest run",
     "test:watch": "vitest",
+    "lint": "node scripts/lint.mjs",
     "smoke": "node scripts/smoke.mjs",
     "check:cli": "claude --version",
     "check:secrets": "node scripts/check-secrets.mjs"
