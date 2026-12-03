@@ -5,6 +5,7 @@
  * 结束状态：completed / failed / cancelled / timeout / interrupted 各有可读文案
  */
 import { useState } from 'react';
+import Markdown from './Markdown.jsx';
 import {
   Brain,
   ChevronDown,
@@ -112,11 +113,7 @@ export default function RunBlock({ run, events, onOpenFile }) {
           {timeline.map((item) => {
             if (item.kind === 'thinking') return <ThinkingBlock key={item.id} text={item.text} />;
             if (item.kind === 'text') {
-              return (
-                <div key={item.id} className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-700">
-                  {item.text}
-                </div>
-              );
+              return <Markdown key={item.id}>{item.text}</Markdown>;
             }
             if (item.kind === 'tool') return <ToolCard key={item.id} tool={item} />;
             if (item.kind === 'error') {
